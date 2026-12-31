@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHERU AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d19;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#101a30;border-bottom:1px solid #263957}
+h1{color:#42baff;margin:0}
+header p{color:#9eafc9}
+main{max-width:700px;margin:30px auto;padding:20px}
+.panel{background:#111d33;padding:22px;border-radius:16px;border:1px solid #263957}
+label{display:block;margin:18px 0 8px;color:#c9d9ef}
+textarea,select{width:100%;padding:14px;border-radius:9px;border:1px solid #344c70;background:#081326;color:white;font-size:15px}
+textarea{height:110px;resize:vertical}
+button{width:100%;padding:15px;margin-top:22px;background:#168bdf;color:white;border:0;border-radius:9px;font-size:17px;font-weight:bold;cursor:pointer}
+.note{color:#9eafc9;font-size:13px;text-align:center;margin-top:18px}
+#status{margin-top:18px;color:#55c7ff;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>SHERU AI STUDIO</h1>
+<p>Your Personal AI Video Studio</p>
+</header>
+<main>
+<div class="panel">
+<h2>Create AI Video</h2>
+<label>Video creation mode</label>
+<select id="mode">
+<option>Text to Video</option>
+<option>Image to Video</option>
+</select>
+<label>Describe your video</label>
+<textarea id="prompt" placeholder="Write your video idea here..."></textarea>
+<label>Video duration</label>
+<select id="duration">
+<option>5 Seconds</option>
+<option>10 Seconds</option>
+</select>
+<label>Video format</label>
+<select id="format">
+<option>9:16 Vertical (Reels / Shorts)</option>
+<option>16:9 Landscape</option>
+</select>
+<label>Quality</label>
+<select id="quality">
+<option>720p</option>
+</select>
+<button onclick="generate()">CREATE VIDEO</button>
+<p id="status"></p>
+<p class="note">AI video generation provider connection is required.</p>
+</div>
+</main>
+<script>
+function generate(){
+const prompt=document.getElementById('prompt').value.trim();
+if(!prompt){document.getElementById('status').innerText='Please write your video idea first.';return;}
+document.getElementById('status').innerText='Website ready! AI video generation API needs to be connected.';
+}
+</script>
+</body>
+</html>
