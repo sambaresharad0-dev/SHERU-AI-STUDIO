@@ -2,98 +2,213 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SHERU AI STUDIO</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d19;color:white;font-family:Arial,sans-serif}
-header{padding:22px;text-align:center;background:#101a30;border-bottom:1px solid #263957}
-h1{color:#42baff;margin:0}
-header p{color:#9eafc9}
-main{max-width:700px;margin:30px auto;padding:20px}
-.panel{background:#111d33;padding:22px;border-radius:16px;border:1px solid #263957}
-label{display:block;margin:18px 0 8px;color:#c9d9ef}
-textarea,select{width:100%;padding:14px;border-radius:9px;border:1px solid #344c70;background:#081326;color:white;font-size:15px}
-textarea{height:110px;resize:vertical}
-button{width:100%;padding:15px;margin-top:22px;background:#168bdf;color:white;border:0;border-radius:9px;font-size:17px;font-weight:bold;cursor:pointer}
-.note{color:#9eafc9;font-size:13px;text-align:center;margin-top:18px}
-#status{margin-top:18px;color:#55c7ff;text-align:center}
-</style>
-</head>
-<body>
-<header>
-<h1>SHERU AI STUDIO</h1>
-<p>Your Personal AI Video Studio</p>
-</header>
-<main>
-<div class="panel">
-<h2>Create AI Video</h2>
-<label>Video creation mode</label>
-<select id="mode">
-<option>Text to Video</option>
-<option>Image to Video</option>
-</select>
-<label>Describe your video</label>
-<textarea id="prompt" placeholder="Write your video idea here..."></textarea>
-<label>Video duration</label>
-<select id="duration">
-<option>5 Seconds</option>
-<option>10 Seconds</option>
-</select>
-<label>Video format</label>
-<select id="format">
-<option>9:16 Vertical (Reels / Shorts)</option>
-<option>16:9 Landscape</option>
-</select>
-<label>Quality</label>
-<select id="quality">
-<option>720p</option>
-</select>
-<button onclick="generate()">CREATE VIDEO</button>
-<p id="status"></p>
-<p class="note">AI video generation provider connection is required.</p>
-</div>
-</main>
-<script>
-async function generate(){
-  const prompt = document.getElementById('prompt').value.trim();
-  const status = document.getElementById('status');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHERU AI STUDIO</title>
 
-  if(!prompt){
-    status.innerText = 'Please enter a prompt.';
-    return;
-  }
-
-  status.innerText = 'Generating video... Please wait';
-
-  try {
-    const response = await fetch(
-      'https://sheru-ai-studio.onrender.com/generate',
-      {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({prompt: prompt})
-      }
-    );
-
-    if(!response.ok){
-      const error = await response.json();
-      throw new Error(error.error || 'Generation failed');
+  <style>
+    * {
+      box-sizing: border-box;
     }
 
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #090d18;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
 
-    link.href = url;
-    link.download = 'sheru-video.mp4';
-    link.click();
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 25px;
+      background: #151c2e;
+      border: 1px solid #263653;
+      border-radius: 16px;
+    }
 
-    URL.revokeObjectURL(url);
-    status.innerText = 'Video generated!';
+    h1 {
+      text-align: center;
+      color: #36a9ff;
+    }
 
-  } catch(error) {
-    status.innerText = 'Error: ' + error.message;
-  }
-}
+    p {
+      text-align: center;
+      color: #b8c5d8;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    textarea, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #40516e;
+      border-radius: 8px;
+      background: #0b1220;
+      color: white;
+      font-size: 16px;
+    }
+
+    textarea {
+      height: 130px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #168cff;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    #status {
+      margin-top: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    video {
+      width: 100%;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+
+    a {
+      color: #55b5ff;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>SHERU AI STUDIO</h1>
+    <p>AI Video Generator</p>
+
+    <label>Video Prompt</label>
+
+    <textarea id="prompt"
+      placeholder="Write your video idea here..."></textarea>
+
+    <label>Video Duration</label>
+
+    <select id="duration">
+      <option>5 Seconds</option>
+      <option>10 Seconds</option>
+    </select>
+
+    <label>Video Format</label>
+
+    <select id="format">
+      <option>9:16 Vertical (Reels / Shorts)</option>
+      <option>16:9 Landscape</option>
+    </select>
+
+    <label>Quality</label>
+
+    <select id="quality">
+      <option>720p</option>
+    </select>
+
+    <button id="generateBtn" onclick="generate()">
+      CREATE VIDEO
+    </button>
+
+    <p id="status"></p>
+
+    <video id="videoPreview" controls hidden></video>
+
+  </div>
+
+  <script>
+
+    async function generate() {
+
+      const prompt = document.getElementById('prompt').value.trim();
+      const status = document.getElementById('status');
+      const button = document.getElementById('generateBtn');
+      const preview = document.getElementById('videoPreview');
+
+      if (!prompt) {
+        status.innerText = 'Please enter a prompt.';
+        return;
+      }
+
+      button.disabled = true;
+      status.innerText = 'Generating video... Please wait.';
+      preview.hidden = true;
+
+      try {
+
+        const response = await fetch(
+          'https://sheru-ai-studio.onrender.com/generate',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              prompt: prompt
+            })
+          }
+        );
+
+        if (!response.ok) {
+          const message = await response.text();
+          let errorMessage = message;
+
+          try {
+            const errorData = JSON.parse(message);
+            errorMessage = errorData.error || message;
+          } catch (e) {}
+
+          throw new Error(errorMessage || 'Generation failed');
+        }
+
+        const blob = await response.blob();
+        const videoUrl = URL.createObjectURL(blob);
+
+        preview.src = videoUrl;
+        preview.hidden = false;
+
+        const link = document.createElement('a');
+        link.href = videoUrl;
+        link.download = 'sheru-video.mp4';
+        link.textContent = 'Download Video';
+
+        status.innerText = 'Video generated successfully!';
+        status.appendChild(document.createElement('br'));
+        status.appendChild(link);
+
+      } catch (error) {
+
+        status.innerText = 'Error: ' + error.message;
+
+      } finally {
+
+        button.disabled = false;
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
