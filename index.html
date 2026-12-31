@@ -56,11 +56,42 @@ button{width:100%;padding:15px;margin-top:22px;background:#168bdf;color:white;bo
 </div>
 </main>
 <script>
-function generate(){
-const prompt=document.getElementById('prompt').value.trim();
-if(!prompt){document.getElementById('status').innerText='Please write your video idea first.';return;}
-document.getElementById('status').innerText='Website ready! AI video generation API needs to be connected.';
+async function generate(){
+  const prompt = document.getElementById('prompt').value.trim();
+  const status = document.getElementById('status');
+
+  if(!prompt){
+    status.innerText = 'Please enter a prompt.';
+    return;
+  }
+
+  status.innerText = 'Generating video... Please wait.';
+
+  try {
+    const response = await fetch(
+      'https://sheru-ai-studio.onrender.com/generate',
+      {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({prompt})
+      }
+    );
+
+    if(!response.ok){
+      const error = await response.json();
+      throw new Error(error.error || 'Generation failed');
+    }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'sheru-video.mp4';
+    link.click();
+    URL.revokeObjectURL(url);
+
+    status.innerText = 'Video generated!';
+  } catch(error) {
+    status.innerText = 'Error: ' + error.message;
+  }
 }
-</script>
-</body>
-</html>
